@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Offline-capable machinist speeds and feeds calculator for inch units.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>VF-6 Machinist Calculator</title>
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="eyebrow">HAAS VF-6 • INCH MODE</div>
+    <h1>Machinist Calculator</h1>
+    <p class="sub">Speeds, feeds &amp; cutting engagement</p>
+  </div>
+  <span class="offline" id="networkStatus">Checking…</span>
+</header>
+
+<main>
+  <section class="notice">
+    <strong>Estimates only — not manufacturer data.</strong>
+    Unknown alloys and cutter geometry can change the right numbers substantially. Verify the cutter maker's data, spindle limits, flute length, workholding, tool condition, coolant, and machine setup before cutting. No setting is guaranteed safe.
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>1. Material &amp; tool</h2><span class="tag">INPUTS</span></div>
+    <label>Material
+      <select id="material">
+        <option value="steel1030">1030 steel</option>
+        <option value="steel1045">1045 steel</option>
+        <option value="aluminum">Aluminum</option>
+        <option value="bronze" selected>Bronze (unknown alloy)</option>
+        <option value="stainless">Stainless steel (unknown grade)</option>
+      </select>
+    </label>
+    <div class="grid2">
+      <label>Tool diameter (in)<input id="diameter" type="number" min="0.001" step="0.001" value="0.750"></label>
+      <label>Number of flutes<input id="flutes" type="number" min="1" max="20" step="1" value="4"></label>
+      <label>Tool material<select id="toolType"><option value="carbide" selected>Carbide</option><option value="hss">HSS</option></select></label>
+      <label>Operation<select id="operation"><option value="rough" selected>Roughing</option><option value="finish">Finishing</option></select></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>2. Cut setup</h2><span class="tag">INPUTS</span></div>
+    <div class="grid2">
+      <label>Axial depth (in)<input id="doc" type="number" min="0" step="0.001" value="0.200"></label>
+      <label>Radial stepover (in)<input id="woc" type="number" min="0" step="0.001" value="0.300"></label>
+    </div>
+    <label>Cutting approach
+      <select id="approach">
+        <option value="cautious">Cautious</option>
+        <option value="balanced" selected>Balanced</option>
+        <option value="productive">Productive</option>
+      </select>
+    </label>
+    <label class="checkline"><input id="slotting" type="checkbox"> Full-width slotting (100% radial engagement)</label>
+    <p class="hint">For side milling, stepover is the radial width of cut. For full slotting, the cutter is engaged across its full diameter; the app sets radial engagement to 100%.</p>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>3. Cutting data</h2><span class="tag">EDITABLE ASSUMPTIONS</span></div>
+    <p class="hint">These generic placeholders are deliberately cautious for unknown material grades. They are not recommendations from M.A. Ford, Sandvik, or any other manufacturer. Replace them with the cutter maker's data when available.</p>
+    <div class="grid2">
+      <label>Base surface speed (SFM)<input id="sfmBase" type="number" min="1" step="1" value="180"></label>
+      <label>Base chip load (IPT)<input id="iptBase" type="number" min="0.0001" step="0.0001" value="0.0015"></label>
+    </div>
+    <div class="actions">
+      <button class="secondary" id="restoreDefaults" type="button">Load generic material assumptions</button>
+      <button class="secondary" id="useExample" type="button">Reload my bronze example</button>
+    </div>
+    <p class="hint" id="assumptionNote">Bronze unknown alloy: generic cautious placeholders. Adjust only with a reason and verify against actual cutter data.</p>
+  </section>
+
+  <section class="results panel">
+    <div class="section-head"><h2>4. Calculated results</h2><span class="tag">LIVE</span></div>
+    <div class="result-grid">
+      <div class="metric primary"><span>Starting RPM</span><strong id="rpm">1,000</strong><small>Rounded down</small></div>
+      <div class="metric primary"><span>Estimated feed</span><strong id="feed">6.0 <i>IPM</i></strong><small>Inches per minute</small></div>
+      <div class="metric"><span>Chip load</span><strong id="ipt">0.0015 <i>IPT</i></strong><small>Per tooth</small></div>
+      <div class="metric"><span>Surface speed</span><strong id="sfm">196 <i>SFM</i></strong><small>At calculated RPM</small></div>
+      <div class="metric"><span>Material removal</span><strong id="mrr">0.360 <i>in³/min</i></strong><small>DOC × WOC × feed</small></div>
+      <div class="metric"><span>Radial engagement</span><strong id="radial">40%</strong><small>Of tool diameter</small></div>
+      <div class="metric"><span>Axial engagement</span><strong id="axial">27%</strong><small>Of tool diameter</small></div>
+    </div>
+    <div id="warnings" class="warnings" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>5. Compare approaches</h2><span class="tag">SAME CUT</span></div>
+    <p class="hint">Comparison changes the speed and chip-load multipliers only. Your entered depth and stepover remain unchanged. These are planning estimates, not proof that the machine, tool, or setup can handle the load.</p>
+    <div class="table-wrap">
+      <table><thead><tr><th>Approach</th><th>RPM</th><th>Feed</th><th>MRR</th></tr></thead><tbody id="compareRows"></tbody></table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>6. What the numbers mean</h2></div>
+    <details><summary>RPM — spindle speed</summary><p>How fast the spindle turns, in revolutions per minute. More RPM raises surface speed. Too much can overheat the edge, exceed tool or machine limits, or cause chatter.</p></details>
+    <details><summary>IPM — feed rate</summary><p>How fast the tool moves through the part in inches per minute. More feed can improve productivity, but it also raises cutting load. Too little feed can rub instead of cut.</p></details>
+    <details><summary>Chip load — IPT</summary><p>The approximate amount of material each tooth advances into per revolution. Too high can overload or break a tooth; too low can rub, generate heat, and wear the edge.</p></details>
+    <details><summary>SFM — surface feet per minute</summary><p>The speed of the cutter edge moving past the material. It depends on RPM and cutter diameter. Different alloys and tool coatings tolerate different surface speeds.</p></details>
+    <details><summary>Depth of cut — axial</summary><p>How much of the cutter's length is engaged vertically. Greater depth usually increases cutting force and tool deflection. Check usable flute length and tool stickout.</p></details>
+    <details><summary>Stepover — radial</summary><p>How much of the cutter width engages the material during side milling. Larger stepover usually increases load. Full-width slotting is a much heavier condition than a light side cut.</p></details>
+    <details><summary>MRR — material removal rate</summary><p>The estimated volume removed each minute. This calculator uses axial depth × radial width × feed. It describes productivity, not whether the cut is safe or stable.</p></details>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>7. Saved setups</h2><span class="tag">ON THIS DEVICE</span></div>
+    <label>Setup name<input id="presetName" type="text" maxlength="50" placeholder="3/4 Carbide Rougher - Bronze"></label>
+    <button id="savePreset" type="button">Save current setup</button>
+    <div id="savedList" class="saved-list"><p class="hint">No saved setups yet.</p></div>
+    <p class="hint">Saved setups stay in this browser on this device using local storage. They are not synced or backed up automatically.</p>
+  </section>
+  <footer>VF-6 Machinist Calculator • Inch units • Independent estimating aid</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
