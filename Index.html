@@ -1,0 +1,69 @@
+HAAS VF-6 • INCH MODE
+Machinist Calculator
+Speeds, feeds & cutting engagement
+Checking…
+Estimates only — not manufacturer data. Unknown alloys and cutter geometry can change the right numbers substantially. Verify the cutter maker's data, spindle limits, flute length, workholding, tool condition, coolant, and machine setup before cutting. No setting is guaranteed safe.
+1. Material & tool
+INPUTS
+Material
+        1030 steel
+        1045 steel
+        Aluminum
+        Bronze (unknown alloy)
+        Stainless steel (unknown grade)
+      
+Tool diameter (in) Number of flutes Tool materialCarbideHSS OperationRoughingFinishing
+2. Cut setup
+INPUTS
+Axial depth (in) Radial stepover (in)
+Cutting approach
+        Cautious
+        Balanced
+        Productive
+       Full-width slotting (100% radial engagement)
+For side milling, stepover is the radial width of cut. For full slotting, the cutter is engaged across its full diameter; the app sets radial engagement to 100%.
+3. Cutting data
+EDITABLE ASSUMPTIONS
+These generic placeholders are deliberately cautious for unknown material grades. They are not recommendations from M.A. Ford, Sandvik, or any other manufacturer. Replace them with the cutter maker's data when available.
+Base surface speed (SFM) Base chip load (IPT)
+Load generic material assumptions Reload my bronze example
+Bronze unknown alloy: generic cautious placeholders. Adjust only with a reason and verify against actual cutter data.
+4. Calculated results
+LIVE
+Starting RPM1,000Rounded down
+Estimated feed6.0 IPMInches per minute
+Chip load0.0015 IPTPer tooth
+Surface speed196 SFMAt calculated RPM
+Material removal0.360 in³/minDOC × WOC × feed
+Radial engagement40%Of tool diameter
+Axial engagement27%Of tool diameter
+
+5. Compare approaches
+SAME CUT
+Comparison changes the speed and chip-load multipliers only. Your entered depth and stepover remain unchanged. These are planning estimates, not proof that the machine, tool, or setup can handle the load.
+Approach
+RPM
+Feed
+MRR
+
+6. What the numbers mean
+RPM — spindle speed
+How fast the spindle turns, in revolutions per minute. More RPM raises surface speed. Too much can overheat the edge, exceed tool or machine limits, or cause chatter.
+IPM — feed rate
+How fast the tool moves through the part in inches per minute. More feed can improve productivity, but it also raises cutting load. Too little feed can rub instead of cut.
+Chip load — IPT
+The approximate amount of material each tooth advances into per revolution. Too high can overload or break a tooth; too low can rub, generate heat, and wear the edge.
+SFM — surface feet per minute
+The speed of the cutter edge moving past the material. It depends on RPM and cutter diameter. Different alloys and tool coatings tolerate different surface speeds.
+Depth of cut — axial
+How much of the cutter's length is engaged vertically. Greater depth usually increases cutting force and tool deflection. Check usable flute length and tool stickout.
+Stepover — radial
+How much of the cutter width engages the material during side milling. Larger stepover usually increases load. Full-width slotting is a much heavier condition than a light side cut.
+MRR — material removal rate
+The estimated volume removed each minute. This calculator uses axial depth × radial width × feed. It describes productivity, not whether the cut is safe or stable.
+7. Saved setups
+ON THIS DEVICE
+Setup name Save current setup
+No saved setups yet.
+Saved setups stay in this browser on this device using local storage. They are not synced or backed up automatically.
+VF-6 Machinist Calculator • Inch units • Independent estimating aid
